@@ -15,7 +15,7 @@ bun astro check  # Type-check .astro files
 
 ## Architecture
 
-This is an **Astro 6** site with the Node adapter (standalone SSR mode), React 19, and Tailwind CSS v4.
+This is an **Astro 7** site with the Node adapter (standalone SSR mode), React 19, and Tailwind CSS v4.
 
 **Integrations configured in [astro.config.mjs](astro.config.mjs):**
 - `@tailwindcss/vite` — Tailwind v4 loaded as a Vite plugin (no `tailwind.config.*` file; config lives in CSS)
