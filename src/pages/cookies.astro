@@ -1,0 +1,40 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { site, trackingEnabled } from "../config/site";
+---
+
+<LegalPage
+  title="Cookies"
+  description={`Welche Cookies und ähnlichen Technologien ${site.name} auf dieser Website verwendet und wie Sie Ihre Auswahl ändern.`}
+>
+  {
+    trackingEnabled ? (
+      <>
+        <h2>Notwendig</h2>
+        <p>
+          Ihre Cookie-Auswahl speichern wir für 180 Tage im lokalen Speicher Ihres
+          Browsers (Eintrag „astro-consent“).
+        </p>
+        <h2>Nur mit Ihrer Einwilligung</h2>
+        <ul class="list-disc space-y-2 pl-6">
+          {site.tracking.gaId && (
+            <li>Google Analytics (Statistik): Cookies, die mit „_ga“ beginnen</li>
+          )}
+          {site.tracking.adsId && (
+            <li>Google Ads (Marketing): Cookies, die mit „_gcl“ beginnen</li>
+          )}
+        </ul>
+        <h2>Auswahl ändern</h2>
+        <p>
+          Über „Cookie-Einstellungen ändern“ am Ende jeder Seite können Sie Ihre
+          Auswahl jederzeit zurücksetzen und neu treffen.
+        </p>
+      </>
+    ) : (
+      <p>
+        Diese Website verwendet keine Cookies für Statistik oder Werbung. Deshalb
+        sehen Sie auch keinen Cookie-Hinweis.
+      </p>
+    )
+  }
+</LegalPage>

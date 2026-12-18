@@ -1,0 +1,40 @@
+---
+import { site, trackingEnabled } from "../config/site";
+
+const { business, contact } = site;
+---
+
+<footer class="bg-slate-900 text-slate-300">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:grid-cols-3 sm:px-6">
+    <address class="not-italic leading-relaxed">
+      <strong class="text-white">{business.legalName}</strong><br />
+      {business.street}<br />
+      {`${business.postalCode} ${business.city}`}
+    </address>
+
+    <div class="flex flex-col items-start gap-1">
+      <strong class="text-white">Kontakt</strong>
+      <a href={`tel:${contact.phoneIntl}`} class="py-1 hover:text-white hover:underline">{contact.phone}</a>
+      <a href={`mailto:${contact.email}`} class="py-1 hover:text-white hover:underline">{contact.email}</a>
+      <a href="/kontakt/" class="py-1 hover:text-white hover:underline">Kontaktformular</a>
+    </div>
+
+    <nav aria-label="Rechtliches" class="flex flex-col items-start gap-1">
+      <strong class="text-white">Rechtliches</strong>
+      <a href="/impressum/" class="py-1 hover:text-white hover:underline">Impressum</a>
+      <a href="/datenschutz/" class="py-1 hover:text-white hover:underline">Datenschutz</a>
+      <a href="/cookies/" class="py-1 hover:text-white hover:underline">Cookies</a>
+      {
+        trackingEnabled && (
+          <button
+            type="button"
+            data-consent-reset
+            class="cursor-pointer py-1 hover:text-white hover:underline"
+          >
+            Cookie-Einstellungen ändern
+          </button>
+        )
+      }
+    </nav>
+  </div>
+</footer>

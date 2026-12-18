@@ -1,0 +1,20 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Seite nicht gefunden"
+  description="Diese Seite gibt es nicht."
+  noindex
+>
+  <section class="section max-w-2xl text-center">
+    <h1 class="section-title">Diese Seite gibt es leider nicht</h1>
+    <p class="mt-5 text-lg leading-relaxed text-slate-700">
+      Vielleicht wurde sie verschoben oder die Adresse enthält einen Tippfehler.
+    </p>
+    <div class="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+      <a href="/" class="btn btn-primary">Zur Startseite</a>
+      <a href="/kontakt/" class="btn btn-secondary">Kontakt aufnehmen</a>
+    </div>
+  </section>
+</Layout>

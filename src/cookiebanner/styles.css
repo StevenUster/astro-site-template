@@ -47,7 +47,7 @@
 */
 
 :root {
-  --cb-font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --cb-font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --cb-z-index: 9999;
   --cb-max-width: 76rem;
   --cb-padding: 1rem;
@@ -61,7 +61,7 @@
   --cb-toggle-knob: 1.55rem;
 
   /* Light mode (default) */
-  --cb-bg: rgba(255, 255, 255, 0.92);
+  --cb-bg: #ffffff;
   --cb-surface: rgba(0, 0, 0, 0.03);
   --cb-surface-strong: rgba(0, 0, 0, 0.06);
   --cb-text: #0f172a;
@@ -70,13 +70,13 @@
   --cb-shadow: 0 24px 80px rgba(0, 0, 0, 0.12);
   --cb-backdrop: rgba(15, 23, 42, 0.5);
 
-  --cb-accent: #0284c7;
-  --cb-accent-strong: #0369a1;
+  --cb-accent: var(--color-brand-600);
+  --cb-accent-strong: var(--color-brand-700);
   --cb-accent-soft: rgba(2, 132, 199, 0.12);
   --cb-success: #059669;
   --cb-danger: #e11d48;
 
-  --cb-button-bg: linear-gradient(135deg, var(--cb-accent-strong), var(--cb-success));
+  --cb-button-bg: var(--color-brand-700);
   --cb-button-text: #ffffff;
   --cb-button-border: transparent;
   --cb-button-secondary-bg: rgba(0, 0, 0, 0.04);
@@ -253,10 +253,11 @@ html.dark {
   box-shadow: 0 10px 24px rgba(56, 189, 248, 0.16);
 }
 
+/* Same look as "accept": rejecting must be just as easy to find. */
 .cb-reject {
-  background: var(--cb-button-secondary-bg);
-  color: var(--cb-button-secondary-text);
-  border-color: var(--cb-button-secondary-border);
+  background: var(--cb-button-bg);
+  color: var(--cb-button-text);
+  border-color: var(--cb-button-border);
 }
 
 .cb-manage {

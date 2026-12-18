@@ -1,124 +1,111 @@
 ---
+import { Font } from "astro:assets";
 import { SEO } from "astro-seo";
 import "../styles/global.css";
-import "../cookiebanner/styles.css";
+import Analytics from "../components/Analytics.astro";
+import Footer from "../components/Footer.astro";
+import Header from "../components/Header.astro";
+import { site, trackingEnabled } from "../config/site";
+import {
+  breadcrumbSchema,
+  businessSchema,
+  pageSchema,
+  websiteSchema,
+} from "../lib/schema";
 
 interface Props {
   title: string;
-  description?: string;
+  /** Aim for 120 to 155 characters and make it unique for every page */
+  description: string;
+  /** Path or URL of a 1200×630 PNG or JPG */
   image?: string;
-  twitterHandle?: string;
+  noindex?: boolean;
+  /** Extra schema.org objects for this page */
+  schema?: object[];
 }
 
 const {
   title,
   description,
-  image = "/favicon.svg",
-  twitterHandle,
+  image = "/og.png",
+  noindex = false,
+  schema = [],
 } = Astro.props;
+
+const isHome = Astro.url.pathname === "/";
+const fullTitle = isHome ? title : `${title} | ${site.name}`;
+// Built from the path only, so tracking parameters never end up in it.
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const imageUrl = new URL(image, site.url).href;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    businessSchema(),
+    websiteSchema(),
+    pageSchema(canonical, fullTitle, description),
+    ...(isHome ? [] : [breadcrumbSchema(canonical, title)]),
+    ...schema,
+  ],
+};
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang={site.lang}>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#ffffff" />
+    <Font cssVariable="--font-inter" preload />
     <SEO
-      title={title}
+      title={fullTitle}
       description={description}
+      canonical={noindex ? null : canonical}
+      noindex={noindex}
+      robotsExtras={noindex ? undefined : "max-image-preview:large"}
       openGraph={{
-        basic: {
-          title: title,
-          type: "website",
-          image: image,
+        basic: { title: fullTitle, type: "website", image: imageUrl, url: canonical },
+        optional: {
+          description,
+          locale: site.locale,
+          siteName: site.name,
         },
+        image: { width: 1200, height: 630, alt: `${site.name} – ${site.tagline}` },
       }}
       twitter={{
-        creator: twitterHandle,
+        card: "summary_large_image",
+        title: fullTitle,
+        description,
+        image: imageUrl,
       }}
       extend={{
         link: [
-          { rel: "icon", href: "/favicon.ico" },
+          { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
           { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-        ],
-        meta: [
-          { name: "twitter:image", content: image },
-          { name: "twitter:title", content: title },
-          { name: "twitter:description", content: description },
+          { rel: "sitemap", href: "/sitemap-index.xml" },
         ],
       }}
     />
+    {
+      !noindex && (
+        <script
+          is:inline
+          type="application/ld+json"
+          set:html={JSON.stringify(structuredData).replace(/</g, "\\u003c")}
+        />
+      )
+    }
   </head>
-  <body class="">
-    <slot />
+  <body class="bg-white font-sans text-slate-900 antialiased">
+    <a
+      href="#inhalt"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-white focus:p-4"
+      >Zum Inhalt springen</a
+    >
+    <Header />
+    <main id="inhalt" tabindex="-1" class="outline-none"><slot /></main>
+    <Footer />
+    {trackingEnabled && <Analytics />}
   </body>
 </html>
-
-<script>
-  declare global {
-    interface Window {
-      gtag: (...args: unknown[]) => void;
-      dataLayer: unknown[];
-      astroConsent?: {
-        get(): {
-          categories: {
-            essential: boolean;
-            analytics: boolean;
-            marketing: boolean;
-          };
-          updatedAt: number;
-          expiresAt: number;
-        } | null;
-        set(c: {
-          essential: boolean;
-          analytics?: boolean;
-          marketing?: boolean;
-        }): void;
-        reset(): void;
-      };
-    }
-  }
-
-  const GA_MEASUREMENT_ID = "G-XXXXXXXXXX";
-
-  let gaLoaded = false;
-
-  function loadGA() {
-    if (gaLoaded) return;
-    gaLoaded = true;
-    var s = document.createElement("script");
-    s.async = true;
-    s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_MEASUREMENT_ID;
-    document.head.appendChild(s);
-    window.dataLayer = window.dataLayer || [];
-    window.gtag = function (...args) {
-      window.dataLayer.push(args);
-    };
-    window.gtag("js", new Date());
-    window.gtag("config", GA_MEASUREMENT_ID);
-  }
-
-  function checkConsent() {
-    if (window.astroConsent?.get()?.categories?.analytics) loadGA();
-  }
-
-  checkConsent();
-
-  if (window.astroConsent) {
-    const originalSet = window.astroConsent.set.bind(window.astroConsent);
-    window.astroConsent.set = (categories) => {
-      originalSet(categories);
-      checkConsent();
-    };
-  }
-</script>
-
-<style>
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-  }
-</style>

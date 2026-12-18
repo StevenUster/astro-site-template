@@ -1,1 +1,60 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Brand colours: change these to restyle the whole site. */
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg px-6 py-3 text-center font-bold transition-colors;
+  }
+  .btn-primary {
+    @apply bg-brand-700 text-white hover:bg-brand-800;
+  }
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-900 hover:bg-slate-50;
+  }
+  .section {
+    @apply mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-24;
+  }
+  .section-title {
+    @apply text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-4xl;
+  }
+  .legal {
+    @apply space-y-4 leading-relaxed text-slate-700;
+  }
+  .legal h2 {
+    @apply pt-6 text-xl font-bold text-slate-900;
+  }
+  .legal a {
+    @apply text-brand-700 underline;
+  }
+}

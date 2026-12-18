@@ -1,0 +1,50 @@
+---
+import type { ComponentProps } from "astro/types";
+import { site } from "../config/site";
+import ContactForm from "./ContactForm.astro";
+
+type Props = ComponentProps<typeof ContactForm> & {
+  title: string;
+  /** The contact page uses this as its main heading */
+  headingLevel?: "h1" | "h2";
+};
+
+const { title, headingLevel: Heading = "h2", ...form } = Astro.props;
+const { contact } = site;
+---
+
+<section id="kontakt" class="section grid gap-12 lg:grid-cols-2">
+  <div>
+    <Heading class="section-title">{title}</Heading>
+    <p class="mt-5 text-lg leading-relaxed text-slate-700">
+      Beschreiben Sie kurz, worum es geht. Sie erhalten {contact.responseTime} eine
+      Antwort. Die Anfrage ist kostenlos und unverbindlich.
+    </p>
+    <dl class="mt-8 space-y-4 text-slate-900">
+      <div>
+        <dt class="font-bold">Telefon</dt>
+        <dd>
+          <a
+            href={`tel:${contact.phoneIntl}`}
+            class="inline-block py-1 text-lg text-brand-700 underline"
+            >{contact.phone}</a
+          >
+        </dd>
+      </div>
+      <div>
+        <dt class="font-bold">E-Mail</dt>
+        <dd>
+          <a
+            href={`mailto:${contact.email}`}
+            class="inline-block py-1 text-lg text-brand-700 underline"
+            >{contact.email}</a
+          >
+        </dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <ContactForm {...form} />
+  </div>
+</section>

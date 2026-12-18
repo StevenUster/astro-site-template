@@ -1,0 +1,32 @@
+---
+import { actions, isInputError } from "astro:actions";
+import Contact from "../components/Contact.astro";
+import { site } from "../config/site";
+import Layout from "../layouts/Layout.astro";
+
+// Rendered per request so the form also works without JavaScript.
+export const prerender = false;
+
+const result = Astro.getActionResult(actions.contact);
+if (result && !result.error) return Astro.redirect("/danke/", 303);
+
+const error = result?.error;
+const fieldErrors = isInputError(error) ? error.fields : undefined;
+const formError = error
+  ? fieldErrors
+    ? "Bitte prüfen Sie Ihre Angaben."
+    : error.message
+  : undefined;
+---
+
+<Layout
+  title="Kontakt"
+  description={`Kontaktieren Sie ${site.name} in ${site.business.city}: per Formular, Telefon oder E-Mail. Kostenlos und unverbindlich, Antwort ${site.contact.responseTime}.`}
+>
+  <Contact
+    title="Kontakt aufnehmen"
+    headingLevel="h1"
+    fieldErrors={fieldErrors}
+    formError={formError}
+  />
+</Layout>

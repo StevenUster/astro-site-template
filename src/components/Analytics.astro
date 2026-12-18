@@ -1,0 +1,24 @@
+---
+import "../cookiebanner/styles.css";
+import { site } from "../config/site";
+
+const { gaId, adsId, adsLeadLabel } = site.tracking;
+---
+
+<div
+  id="analytics-config"
+  hidden
+  data-ga-id={gaId}
+  data-ads-id={adsId}
+  data-ads-lead-label={adsLeadLabel}
+>
+</div>
+
+<script>
+  import { initAnalytics } from "../scripts/analytics";
+  import { localizeConsent } from "../scripts/consent";
+
+  localizeConsent();
+  const config = document.getElementById("analytics-config");
+  if (config) initAnalytics(config.dataset);
+</script>

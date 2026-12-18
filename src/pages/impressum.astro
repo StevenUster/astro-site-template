@@ -1,0 +1,52 @@
+---
+import LegalPage from "../components/LegalPage.astro";
+import { site } from "../config/site";
+
+const { business, contact } = site;
+---
+
+<LegalPage
+  title="Impressum"
+  description={`Impressum und Anbieterkennzeichnung von ${business.legalName} in ${business.city}.`}
+>
+  <h2>Angaben gemäß § 5 DDG</h2>
+  <p>
+    {business.legalName}<br />
+    {business.street}<br />
+    {`${business.postalCode} ${business.city}`}
+  </p>
+  <p>Vertreten durch: {business.owner}</p>
+
+  <h2>Kontakt</h2>
+  <p>
+    Telefon: <a href={`tel:${contact.phoneIntl}`}>{contact.phone}</a><br />
+    E-Mail: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+  </p>
+
+  {
+    business.registerNumber && (
+      <>
+        <h2>Registereintrag</h2>
+        <p>
+          Registergericht: {business.registerCourt}
+          <br />
+          Registernummer: {business.registerNumber}
+        </p>
+      </>
+    )
+  }
+  {
+    business.vatId && (
+      <>
+        <h2>Umsatzsteuer-ID</h2>
+        <p>Umsatzsteuer-Identifikationsnummer: {business.vatId}</p>
+      </>
+    )
+  }
+
+  <h2>Verbraucherstreitbeilegung</h2>
+  <p>
+    Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor
+    einer Verbraucherschlichtungsstelle teilzunehmen.
+  </p>
+</LegalPage>

@@ -1,0 +1,18 @@
+---
+import { site } from "../config/site";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Vielen Dank" description="Ihre Anfrage ist angekommen." noindex>
+  <section class="section max-w-2xl text-center" data-lead-confirmation>
+    <h1 class="section-title">Vielen Dank für Ihre Anfrage</h1>
+    <p class="mt-5 text-lg leading-relaxed text-slate-700">
+      Ihre Nachricht ist bei uns angekommen. Wir melden uns {site.contact.responseTime}.
+      Wenn es eilig ist, rufen Sie uns gerne an:{" "}
+      <a href={`tel:${site.contact.phoneIntl}`} class="text-brand-700 underline"
+        >{site.contact.phone}</a
+      >.
+    </p>
+    <a href="/" class="btn btn-secondary mt-8">Zur Startseite</a>
+  </section>
+</Layout>

@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Layout.astro";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+  <article class="section max-w-3xl">
+    <h1 class="section-title mb-8">{title}</h1>
+    <!-- Remove this note once the text has been checked for this website. -->
+    <p class="mb-8 rounded-lg border border-amber-600 bg-amber-50 p-4 text-amber-950">
+      <strong>Entwurf:</strong> Dieser Text ist eine Vorlage und muss vor der Veröffentlichung
+      ergänzt und rechtlich geprüft werden.
+    </p>
+    <div class="legal"><slot /></div>
+  </article>
+</Layout>
