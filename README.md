@@ -7,16 +7,28 @@ Inside of your Astro project, you'll see the following folders and files:
 ```text
 /
 ├── public/
+│   ├── favicon.ico
 │   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
+├── src/
+│   ├── assets/
+│   │   ├── astro.svg
+│   │   └── background.svg
+│   ├── components/
+│   │   ├── ProfileCard.astro
+│   │   └── ProfileCard.tsx
+│   ├── cookiebanner/
+│   │   └── styles.css
+│   ├── layouts/
+│   │   └── Layout.astro
+│   ├── pages/
+│   │   ├── cookie-policy.astro
+│   │   ├── index.astro
+│   │   └── privacy.astro
+│   └── styles/
+│       └── global.css
+├── .dockerignore
+├── astro.config.mjs
+├── Dockerfile
 └── package.json
 ```
 
@@ -30,7 +42,7 @@ All commands are run from the root of the project, from a terminal:
 | :------------------------ | :----------------------------------------------- |
 | `bun install`             | Installs dependencies                            |
 | `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
+| `bun run build`       | Build your production site to `./dist/`          |
 | `bun preview`         | Preview your build locally, before deploying     |
 | `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
 | `bun astro -- --help` | Get help using the Astro CLI                     |

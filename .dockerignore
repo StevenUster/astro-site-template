@@ -1,0 +1,21 @@
+# dependencies and build output (created inside the image)
+node_modules
+dist
+.astro
+
+# secrets
+.env
+.env.*
+
+# not needed for the build
+.git
+.github
+.gitignore
+.vscode
+.idea
+.claude
+.DS_Store
+*.log
+*.md
+Dockerfile
+.dockerignore
