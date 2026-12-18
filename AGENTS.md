@@ -36,7 +36,9 @@ Template for German conversion websites: **Astro 7**, Tailwind CSS v4 and the No
 
 **URLs** always end with a slash (`trailingSlash: "always"`), so internal links must too.
 
-**Deployment:** Dokploy builds [compose.yaml](compose.yaml) and runs the server with Bun on port 4321. Its Traefik handles domains, HTTPS, compression and security headers, so do not add a reverse proxy here.
+**Deployment:** publishing a GitHub release builds the Docker image and pushes it to the GitHub Container Registry. Dokploy runs that image through [compose.yaml](compose.yaml), with Bun on port 4321. Its Traefik handles domains, HTTPS, compression and security headers, so do not add a reverse proxy here.
+
+**New site from this template:** `image` in [compose.yaml](compose.yaml) must point to the new repository: `ghcr.io/<github-owner>/<repository>:latest`, all lowercase. Compose cannot detect this, so check it against `git remote get-url origin`. If it still says `astro-site-template` in another repository, change it, otherwise Dokploy deploys the template instead of the site.
 
 ## Content rules
 

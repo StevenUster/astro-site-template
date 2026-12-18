@@ -2,7 +2,11 @@
 # Add the domain in Dokploy with service "web" and port 4321.
 services:
   web:
-    build: .
+    # Change this for every new site: ghcr.io/<github-owner>/<repository>, all lowercase.
+    # GitHub builds the image when a release is published.
+    image: ghcr.io/stevenuster/astro-site-template:latest
+    # Without this, a redeploy would keep using the old "latest" image.
+    pull_policy: always
     restart: unless-stopped
     expose:
       - "4321"

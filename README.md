@@ -11,7 +11,8 @@ Template for fast, search-friendly websites that turn visitors into enquiries. B
 5. Change the brand colours in [src/styles/global.css](src/styles/global.css) and `brandColor` in the site config.
 6. Replace `favicon.svg` and `favicon.ico` in `public/`.
 7. Complete the legal pages (`impressum`, `datenschutz`, `cookies`), have them checked, then remove the draft note in [src/components/LegalPage.astro](src/components/LegalPage.astro).
-8. Enter the SMTP details: locally in `.env` (copy `.env.example`), in production in Dokploy.
+8. Set `image` in [compose.yaml](compose.yaml) to the new repository.
+9. Enter the SMTP details: locally in `.env` (copy `.env.example`), in production in Dokploy.
 
 After going live, submit `https://your-domain/sitemap-index.xml` in Google Search Console and send a test enquiry.
 
@@ -43,10 +44,15 @@ Add a Google Analytics or Google Ads ID in the site config to turn on tracking a
 
 ## Deployment with Dokploy
 
-1. Create a Compose service from this repository with `compose.yaml` as the compose path.
-2. Enter the values from `.env.example` in the Environment tab.
-3. Add the domain with service `web`, port `4321` and HTTPS. It must match `url` in the site config, otherwise the contact form rejects enquiries.
-4. If you add the domain both with and without `www`, redirect one to the other.
+1. Set `image` in [compose.yaml](compose.yaml) to this repository: `ghcr.io/<github-owner>/<repository>:latest`, all lowercase.
+2. Publish a GitHub release with a version tag such as `v1.0.0`. GitHub then builds the image and pushes it to the GitHub Container Registry.
+3. If the image is private, add `ghcr.io` as a registry in Dokploy, with your GitHub username and a token that has the `read:packages` permission.
+4. Create a Compose service from this repository with `compose.yaml` as the compose path.
+5. Enter the values from `.env.example` in the Environment tab.
+6. Add the domain with service `web`, port `4321` and HTTPS. It must match `url` in the site config, otherwise the contact form rejects enquiries.
+7. If you add the domain both with and without `www`, redirect one to the other.
+
+To update the site, publish a new release, wait until the "Build and Push Docker Image" workflow has finished, then redeploy in Dokploy. Pushing to `main` alone does not change the live site, so turn off automatic deployment on push.
 
 The container runs the Astro server with Bun. It does not compress responses or set security headers, so let Traefik do that. You only need to set this up once per server, and it then applies to every site on it.
 
@@ -75,5 +81,3 @@ entryPoints:
         - site-compress@file
         - site-headers@file
 ```
-
-Publishing a GitHub release also builds a Docker image and pushes it to the GitHub Container Registry.
