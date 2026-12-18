@@ -36,6 +36,8 @@ Template for German conversion websites: **Astro 7**, Tailwind CSS v4 and the No
 
 **URLs** always end with a slash (`trailingSlash: "always"`), so internal links must too.
 
+**Deployment:** Dokploy builds [compose.yaml](compose.yaml) and runs the server with Bun on port 4321. Its Traefik handles domains, HTTPS, compression and security headers, so do not add a reverse proxy here.
+
 ## Content rules
 
 - Visible text is German and uses the formal "Sie".

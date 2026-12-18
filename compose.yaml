@@ -1,27 +1,12 @@
-# Runs the website with automatic HTTPS: docker compose up -d --build
+# For Dokploy: HTTPS and domains are handled by its Traefik.
+# Add the domain in Dokploy with service "web" and port 4321.
 services:
   web:
     build: .
-    env_file: .env
     restart: unless-stopped
-
-  caddy:
-    image: caddy:2-alpine
-    restart: unless-stopped
-    depends_on:
-      - web
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    environment:
-      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
-      REDIRECT_DOMAIN: ${REDIRECT_DOMAIN:?Set REDIRECT_DOMAIN in .env}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - caddy_data:/data
-      - caddy_config:/config
-
-volumes:
-  caddy_data:
-  caddy_config:
+    expose:
+      - "4321"
+    env_file:
+      # Dokploy writes the values from its Environment tab to this file.
+      - path: .env
+        required: false

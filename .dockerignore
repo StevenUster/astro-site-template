@@ -20,6 +20,5 @@ dist
 Dockerfile
 .dockerignore
 compose.yaml
-Caddyfile
 lighthouserc.json
 .lighthouseci

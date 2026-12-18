@@ -11,7 +11,7 @@ Template for fast, search-friendly websites that turn visitors into enquiries. B
 5. Change the brand colours in [src/styles/global.css](src/styles/global.css) and `brandColor` in the site config.
 6. Replace `favicon.svg` and `favicon.ico` in `public/`.
 7. Complete the legal pages (`impressum`, `datenschutz`, `cookies`), have them checked, then remove the draft note in [src/components/LegalPage.astro](src/components/LegalPage.astro).
-8. Copy `.env.example` to `.env` and enter the SMTP details.
+8. Enter the SMTP details: locally in `.env` (copy `.env.example`), in production in Dokploy.
 
 After going live, submit `https://your-domain/sitemap-index.xml` in Google Search Console and send a test enquiry.
 
@@ -41,14 +41,39 @@ Add a Google Analytics or Google Ads ID in the site config to turn on tracking a
 | `contact_click` | A phone number or email address was clicked              |
 | `conversion`    | An enquiry was sent, if a Google Ads label is configured |
 
-## Deployment
+## Deployment with Dokploy
 
-Point both domains to the server, set `DOMAIN` and `REDIRECT_DOMAIN` in `.env`, then run:
+1. Create a Compose service from this repository with `compose.yaml` as the compose path.
+2. Enter the values from `.env.example` in the Environment tab.
+3. Add the domain with service `web`, port `4321` and HTTPS. It must match `url` in the site config, otherwise the contact form rejects enquiries.
+4. If you add the domain both with and without `www`, redirect one to the other.
 
-```sh
-docker compose up -d --build
+The container runs the Astro server with Bun. It does not compress responses or set security headers, so let Traefik do that. You only need to set this up once per server, and it then applies to every site on it.
+
+Add this to `/etc/dokploy/traefik/dynamic/middlewares.yml`, under the existing `http.middlewares`:
+
+```yaml
+http:
+  middlewares:
+    site-compress:
+      compress: {}
+    site-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        customFrameOptionsValue: SAMEORIGIN
+        referrerPolicy: strict-origin-when-cross-origin
 ```
 
-Caddy then provides HTTPS, compression, security headers and the redirect to the main domain. If you use a different reverse proxy, it must enable compression and pass on the `Host`, `X-Forwarded-Proto` and `X-Forwarded-For` headers. Otherwise the form will not work. It should also overwrite any `X-Forwarded-For` value sent by the visitor.
+Then add the middlewares to the existing `websecure` entry point in `/etc/dokploy/traefik/traefik.yml` and restart Traefik:
+
+```yaml
+entryPoints:
+  websecure:
+    http:
+      middlewares:
+        - site-compress@file
+        - site-headers@file
+```
 
 Publishing a GitHub release also builds a Docker image and pushes it to the GitHub Container Registry.
