@@ -1,16 +1,51 @@
 name: Build and Push Docker Image
 
+# Runs only for releases, to save GitHub Actions minutes. Before a commit, run
+# the same tests locally with `bun run test`.
 on:
   release:
     types: [published]
+
+permissions:
+  contents: read
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
 
 jobs:
-  build-and-push:
+  check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Type-check, build and test
+        run: bun run test
+
+      - name: Lighthouse
+        run: bunx @lhci/cli@0.18.0 autorun
+
+  build-and-push:
+    # No image is published if a check fails.
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: read
       packages: write
@@ -18,6 +53,28 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          load: true
+          tags: site:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Check that the image starts
+        run: |
+          docker run --detach --name site --publish 4321:4321 site:test
+          for path in / /kontakt/; do
+            curl --fail --silent --show-error --output /dev/null \
+              --retry 15 --retry-delay 1 --retry-all-errors --max-time 10 \
+              "http://localhost:4321$path" || { docker logs site; exit 1; }
+          done
+          docker rm --force site
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v4
@@ -36,10 +93,7 @@ jobs:
             type=semver,pattern={{major}}.{{minor}}
             type=raw,value=latest
 
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-
-      - name: Build and push Docker image
+      - name: Push Docker image
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -47,4 +101,3 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
-          cache-to: type=gha,mode=max

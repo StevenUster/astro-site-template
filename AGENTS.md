@@ -11,10 +11,20 @@ bun dev          # Start dev server at localhost:4321
 bun run build    # Build production site to ./dist/
 bun run start    # Run the production build
 bun run check    # Type-check the project
-bunx @lhci/cli@0.18.0 autorun  # Lighthouse against the build (also runs in CI)
+bun run test     # Type-check, build and test. Takes a few seconds.
+bunx @lhci/cli@0.18.0 autorun  # Lighthouse against the build
 ```
 
-Do not use `bun build`: it runs Bun's own bundler.
+Do not use `bun build`: it runs Bun's own bundler. Plain `bun test` tests the last build, which may be outdated.
+
+## Before every commit
+
+Run `bun run test` and commit only if everything passes. Nothing checks a push: GitHub runs the tests only when a release is published, and a failure there blocks the deployment. After changes to layout, images or scripts, also run Lighthouse.
+
+If a test fails, fix the site, not the test. Change a test only if the user asked for the behaviour it checks to change, and tell them which test you changed and why. Never delete, skip or weaken a test to get a commit through. When you add a form or a page the site depends on, add it to the tests.
+
+- [tests/site.test.ts](tests/site.test.ts): opens every page of the build and checks structure, links, SEO, labels, external requests and the image in `compose.yaml`.
+- [tests/contact.test.ts](tests/contact.test.ts): sends the contact form to a fake mail server, with and without JavaScript. It never uses your `.env` or sends real email.
 
 ## Architecture
 
@@ -36,7 +46,7 @@ Template for German conversion websites: **Astro 7**, Tailwind CSS v4 and the No
 
 **URLs** always end with a slash (`trailingSlash: "always"`), so internal links must too.
 
-**Deployment:** publishing a GitHub release builds the Docker image and pushes it to the GitHub Container Registry. Dokploy runs that image through [compose.yaml](compose.yaml), with Bun on port 4321. Its Traefik handles domains, HTTPS, compression and security headers, so do not add a reverse proxy here.
+**Deployment:** publishing a GitHub release runs the tests and Lighthouse, then builds the Docker image, checks that it starts and pushes it to the GitHub Container Registry. Dokploy runs that image through [compose.yaml](compose.yaml), with Bun on port 4321. Its Traefik handles domains, HTTPS, compression and security headers, so do not add a reverse proxy here.
 
 **New site from this template:** `image` in [compose.yaml](compose.yaml) must point to the new repository: `ghcr.io/<github-owner>/<repository>:latest`, all lowercase. Compose cannot detect this, so check it against `git remote get-url origin`. If it still says `astro-site-template` in another repository, change it, otherwise Dokploy deploys the template instead of the site.
 

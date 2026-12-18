@@ -25,6 +25,11 @@ After going live, submit `https://your-domain/sitemap-index.xml` in Google Searc
 | `bun run build`   | Builds the production site to `./dist/`     |
 | `bun run start`   | Runs the production build                   |
 | `bun run check`   | Type-checks the project                     |
+| `bun run test`    | Type-checks, builds and tests the site      |
+
+## Tests
+
+Run `bun run test` before every commit. It takes a few seconds and checks every page (structure, links, SEO, external requests) and the contact form, using a fake mail server. To save GitHub Actions minutes, GitHub runs the tests and Lighthouse only when you publish a release.
 
 ## Contact form
 
@@ -45,7 +50,7 @@ Add a Google Analytics or Google Ads ID in the site config to turn on tracking a
 ## Deployment with Dokploy
 
 1. Set `image` in [compose.yaml](compose.yaml) to this repository: `ghcr.io/<github-owner>/<repository>:latest`, all lowercase.
-2. Publish a GitHub release with a version tag such as `v1.0.0`. GitHub then builds the image and pushes it to the GitHub Container Registry.
+2. Publish a GitHub release with a version tag such as `v1.0.0`. GitHub then runs all checks, builds the image and pushes it to the GitHub Container Registry. If a check fails, no image is published: fix the problem and publish a new release.
 3. If the image is private, add `ghcr.io` as a registry in Dokploy, with your GitHub username and a token that has the `read:packages` permission.
 4. Create a Compose service from this repository with `compose.yaml` as the compose path.
 5. Enter the values from `.env.example` in the Environment tab.

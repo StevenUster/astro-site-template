@@ -17,6 +17,7 @@ dist
 .DS_Store
 *.log
 *.md
+tests
 Dockerfile
 .dockerignore
 compose.yaml
